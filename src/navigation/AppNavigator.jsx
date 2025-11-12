@@ -1,19 +1,15 @@
 import React from 'react'
 import { createStackNavigator } from '@react-navigation/stack'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { useAuth } from '../context/AuthContext.jsx' // Back to real AuthContext
+import { useAuth } from '../context/AuthContext.jsx'
 
 // Import screens
 import SplashScreen from '../screens/SplashScreen.jsx'
 import LoginScreen from '../screens/LoginScreen.jsx'
-import RegisterScreen from '../screens/RegisterScreen.jsx'
 import HomeScreen from '../screens/HomeScreen.jsx'
 import MapScreen from '../screens/MapScreen.jsx'
 import HistoryScreen from '../screens/HistoryScreen.jsx'
-import SettingsScreen from '../screens/SettingsScreen.jsx'
-import ChargingScreen from '../screens/ChargingScreen.jsx'
-import PaymentScreen from '../screens/PaymentScreen.jsx'
-import QRScannerScreen from '../screens/QRScannerScreen.jsx'
+import ProfileScreen from '../screens/ProfileScreen.jsx'
 
 // Import icons
 import { Ionicons } from '@expo/vector-icons'
@@ -34,8 +30,8 @@ function TabNavigator() {
             iconName = focused ? 'map' : 'map-outline'
           } else if (route.name === 'History') {
             iconName = focused ? 'time' : 'time-outline'
-          } else if (route.name === 'Settings') {
-            iconName = focused ? 'settings' : 'settings-outline'
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'person' : 'person-outline'
           }
 
           return <Ionicons name={iconName} size={size} color={color} />
@@ -68,9 +64,9 @@ function TabNavigator() {
         options={{ tabBarLabel: 'Lịch sử' }}
       />
       <Tab.Screen
-        name='Settings'
-        component={SettingsScreen}
-        options={{ tabBarLabel: 'Cài đặt' }}
+        name='Profile'
+        component={ProfileScreen}
+        options={{ tabBarLabel: 'Hồ sơ' }}
       />
     </Tab.Navigator>
   )
@@ -84,7 +80,6 @@ function AuthNavigator() {
       }}
     >
       <Stack.Screen name='Login' component={LoginScreen} />
-      <Stack.Screen name='Register' component={RegisterScreen} />
     </Stack.Navigator>
   )
 }
@@ -97,13 +92,6 @@ function MainNavigator() {
       }}
     >
       <Stack.Screen name='Tabs' component={TabNavigator} />
-      <Stack.Screen
-        name='QRScanner'
-        component={QRScannerScreen}
-        options={{ presentation: 'modal' }}
-      />
-      <Stack.Screen name='Charging' component={ChargingScreen} />
-      <Stack.Screen name='Payment' component={PaymentScreen} />
     </Stack.Navigator>
   )
 }

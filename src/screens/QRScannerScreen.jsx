@@ -55,34 +55,71 @@ export default function QRScannerScreen({ navigation }) {
 
   if (hasPermission === null) {
     return (
-      <View className='flex-1 justify-center items-center bg-black'>
-        <Text className='text-white'>Đang xin quyền truy cập camera...</Text>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: '#000000',
+        }}
+      >
+        <Text style={{ color: '#ffffff' }}>
+          Đang xin quyền truy cập camera...
+        </Text>
       </View>
     )
   }
 
   if (hasPermission === false) {
     return (
-      <SafeAreaView className='flex-1 justify-center items-center bg-black px-6'>
+      <SafeAreaView
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: '#000000',
+          paddingHorizontal: 24,
+        }}
+      >
         <Ionicons name='camera-outline' size={64} color='white' />
-        <Text className='text-white text-xl font-semibold text-center mt-4 mb-6'>
+        <Text
+          style={{
+            color: '#ffffff',
+            fontSize: 20,
+            fontWeight: '600',
+            textAlign: 'center',
+            marginTop: 16,
+            marginBottom: 24,
+          }}
+        >
           Cần quyền truy cập camera
         </Text>
-        <Text className='text-gray-300 text-center mb-8'>
+        <Text
+          style={{
+            color: '#d1d5db',
+            textAlign: 'center',
+            marginBottom: 32,
+          }}
+        >
           Ứng dụng cần quyền truy cập camera để quét mã QR trạm sạc
         </Text>
         <TouchableOpacity
-          className='bg-primary-500 px-6 py-3 rounded-lg'
+          style={{
+            backgroundColor: '#3b82f6',
+            paddingHorizontal: 24,
+            paddingVertical: 12,
+            borderRadius: 8,
+          }}
           onPress={() => navigation.goBack()}
         >
-          <Text className='text-white font-semibold'>Quay lại</Text>
+          <Text style={{ color: '#ffffff', fontWeight: '600' }}>Quay lại</Text>
         </TouchableOpacity>
       </SafeAreaView>
     )
   }
 
   return (
-    <View className='flex-1 bg-black'>
+    <View style={{ flex: 1, backgroundColor: '#000000' }}>
       <Camera
         style={{ width, height }}
         type={Camera.Constants.Type.back}
@@ -90,48 +127,160 @@ export default function QRScannerScreen({ navigation }) {
       />
 
       {/* Overlay */}
-      <View className='absolute inset-0'>
+      <View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      >
         {/* Header */}
         <SafeAreaView>
-          <View className='flex-row justify-between items-center px-6 py-4'>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingHorizontal: 24,
+              paddingVertical: 16,
+            }}
+          >
             <TouchableOpacity
-              className='w-10 h-10 bg-black/50 rounded-full justify-center items-center'
+              style={{
+                width: 40,
+                height: 40,
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                borderRadius: 20,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
               onPress={() => navigation.goBack()}
             >
               <Ionicons name='arrow-back' size={24} color='white' />
             </TouchableOpacity>
-            <Text className='text-white text-lg font-semibold'>Quét mã QR</Text>
-            <View className='w-10' />
+            <Text
+              style={{
+                color: '#ffffff',
+                fontSize: 18,
+                fontWeight: '600',
+              }}
+            >
+              Quét mã QR
+            </Text>
+            <View style={{ width: 40 }} />
           </View>
         </SafeAreaView>
 
         {/* Scanning Frame */}
-        <View className='flex-1 justify-center items-center'>
-          <View className='relative'>
-            <View className='w-64 h-64 border-2 border-white/30 rounded-lg' />
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <View style={{ position: 'relative' }}>
+            <View
+              style={{
+                width: 256,
+                height: 256,
+                borderWidth: 2,
+                borderColor: 'rgba(255, 255, 255, 0.3)',
+                borderRadius: 8,
+              }}
+            />
 
             {/* Corner borders */}
-            <View className='absolute top-0 left-0 w-8 h-8 border-l-4 border-t-4 border-white rounded-tl-lg' />
-            <View className='absolute top-0 right-0 w-8 h-8 border-r-4 border-t-4 border-white rounded-tr-lg' />
-            <View className='absolute bottom-0 left-0 w-8 h-8 border-l-4 border-b-4 border-white rounded-bl-lg' />
-            <View className='absolute bottom-0 right-0 w-8 h-8 border-r-4 border-b-4 border-white rounded-br-lg' />
+            <View
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: 32,
+                height: 32,
+                borderLeftWidth: 4,
+                borderTopWidth: 4,
+                borderColor: '#ffffff',
+                borderTopLeftRadius: 8,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                width: 32,
+                height: 32,
+                borderRightWidth: 4,
+                borderTopWidth: 4,
+                borderColor: '#ffffff',
+                borderTopRightRadius: 8,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                width: 32,
+                height: 32,
+                borderLeftWidth: 4,
+                borderBottomWidth: 4,
+                borderColor: '#ffffff',
+                borderBottomLeftRadius: 8,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                right: 0,
+                width: 32,
+                height: 32,
+                borderRightWidth: 4,
+                borderBottomWidth: 4,
+                borderColor: '#ffffff',
+                borderBottomRightRadius: 8,
+              }}
+            />
           </View>
 
-          <Text className='text-white text-center mt-8 px-8'>
+          <Text
+            style={{
+              color: '#ffffff',
+              textAlign: 'center',
+              marginTop: 32,
+              paddingHorizontal: 32,
+            }}
+          >
             Đưa camera gần mã QR trên trạm sạc để quét
           </Text>
         </View>
 
         {/* Bottom Instructions */}
-        <View className='px-6 pb-8'>
-          <View className='bg-black/70 rounded-lg p-4'>
-            <View className='flex-row items-center mb-2'>
+        <View style={{ paddingHorizontal: 24, paddingBottom: 32 }}>
+          <View
+            style={{
+              backgroundColor: 'rgba(0, 0, 0, 0.7)',
+              borderRadius: 8,
+              padding: 16,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginBottom: 8,
+              }}
+            >
               <Ionicons name='information-circle' size={20} color='#60a5fa' />
-              <Text className='text-blue-300 font-medium ml-2'>
+              <Text
+                style={{
+                  color: '#93c5fd',
+                  fontWeight: '500',
+                  marginLeft: 8,
+                }}
+              >
                 Hướng dẫn sử dụng
               </Text>
             </View>
-            <Text className='text-white text-sm'>
+            <Text style={{ color: '#ffffff', fontSize: 14 }}>
               • Tìm mã QR trên màn hình hoặc bảng của trạm sạc{'\n'}• Giữ camera
               ổn định và đưa gần mã QR{'\n'}• Đợi ứng dụng tự động nhận diện
             </Text>
@@ -141,12 +290,27 @@ export default function QRScannerScreen({ navigation }) {
 
       {/* Rescan Button */}
       {scanned && (
-        <View className='absolute bottom-20 left-0 right-0 items-center'>
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 80,
+            left: 0,
+            right: 0,
+            alignItems: 'center',
+          }}
+        >
           <TouchableOpacity
-            className='bg-primary-500 px-6 py-3 rounded-lg'
+            style={{
+              backgroundColor: '#3b82f6',
+              paddingHorizontal: 24,
+              paddingVertical: 12,
+              borderRadius: 8,
+            }}
             onPress={() => setScanned(false)}
           >
-            <Text className='text-white font-semibold'>Quét lại</Text>
+            <Text style={{ color: '#ffffff', fontWeight: '600' }}>
+              Quét lại
+            </Text>
           </TouchableOpacity>
         </View>
       )}

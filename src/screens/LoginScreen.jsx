@@ -57,7 +57,7 @@ export default function LoginScreen({ navigation }) {
       >
         <View style={styles.content}>
           <View style={styles.header}>
-            <Ionicons name='car-electric-outline' size={64} color='#3b82f6' />
+            <Ionicons name='car' size={64} color='#3b82f6' />
             <Text style={styles.title}>EV Charging</Text>
             <Text style={styles.subtitle}>Đăng nhập vào tài khoản của bạn</Text>
           </View>

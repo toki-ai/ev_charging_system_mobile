@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   View,
   Text,
@@ -6,13 +6,76 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  Image,
+  Dimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useVehicles } from '../context/VehicleContext.jsx'
+import { chargingAPI } from '../services/api.js'
 
 export default function HomeScreen({ navigation }) {
   const { user, logout } = useAuth()
+  const { getActiveVehicle } = useVehicles()
+  const [currentSession, setCurrentSession] = useState(null)
+
+  // Get active vehicle data
+  const activeVehicle = getActiveVehicle()
+  const batteryLevel = activeVehicle?.batteryLevel || 85
+  const carImage = activeVehicle?.image || ''
+
+  useEffect(() => {
+    // Check for current charging session with timeout
+    checkCurrentSession()
+  }, [])
+
+  const checkCurrentSession = async () => {
+    try {
+      console.log('🔍 Checking for current sessions...')
+      const result = await chargingAPI.getUserSessions()
+
+      if (result.success && result.data) {
+        // Find active session
+        const activeSession = result.data.find(
+          (session) =>
+            session.status === 'Active' || session.status === 'InProgress'
+        )
+        setCurrentSession(activeSession)
+        console.log(
+          '✅ Session check completed, active session:',
+          !!activeSession
+        )
+      } else {
+        console.log('⚠️ No sessions found or API error')
+        setCurrentSession(null)
+      }
+    } catch (error) {
+      console.error('❌ Error checking current session:', error)
+      // Don't show error to user, just continue without session data
+      setCurrentSession(null)
+    }
+  }
+
+  const handleStartSession = () => {
+    navigation.navigate('CarSelection', {
+      onSessionCreated: (sessionData) => {
+        setCurrentSession(sessionData)
+      },
+    })
+  }
+
+  const handleStopSession = () => {
+    if (!currentSession) return
+
+    navigation.navigate('Payment', {
+      sessionData: currentSession,
+      onPaymentComplete: (paymentData) => {
+        setCurrentSession(null)
+        checkCurrentSession() // Refresh session status
+      },
+    })
+  }
 
   const handleLogout = () => {
     Alert.alert('Đăng xuất', 'Bạn có chắc chắn muốn đăng xuất?', [
@@ -27,36 +90,21 @@ export default function HomeScreen({ navigation }) {
 
   const quickActions = [
     {
-      id: 'scan',
-      title: 'Quét mã QR',
-      subtitle: 'Bắt đầu sạc nhanh',
-      icon: 'qr-code-outline',
-      color: '#3b82f6',
-      onPress: () => navigation.navigate('QRScanner'),
-    },
-    {
-      id: 'map',
-      title: 'Tìm trạm sạc',
-      subtitle: 'Xem trạm gần bạn',
-      icon: 'map-outline',
+      id: 'start_session',
+      title: 'Bắt đầu sạc',
+      subtitle: 'Tạo phiên sạc mới',
+      icon: 'flash',
       color: '#10b981',
-      onPress: () => navigation.navigate('Map'),
+      onPress: handleStartSession,
     },
     {
-      id: 'history',
-      title: 'Lịch sử sạc',
-      subtitle: 'Xem phiên sạc trước',
-      icon: 'time-outline',
-      color: '#f59e0b',
-      onPress: () => navigation.navigate('History'),
-    },
-    {
-      id: 'charging',
-      title: 'Đang sạc',
-      subtitle: 'Demo phiên sạc',
-      icon: 'flash-outline',
+      id: 'stop_session',
+      title: 'Kết thúc sạc',
+      subtitle: 'Dừng phiên hiện tại',
+      icon: 'stop',
       color: '#ef4444',
-      onPress: () => navigation.navigate('Charging', { stationId: 1 }),
+      onPress: handleStopSession,
+      disabled: !currentSession,
     },
   ]
 
@@ -80,6 +128,85 @@ export default function HomeScreen({ navigation }) {
             <Ionicons name='log-out-outline' size={24} color='#ef4444' />
           </TouchableOpacity>
         </View>
+
+        {/* Car Display Section */}
+        <View style={styles.carSection}>
+          <View style={styles.carImageContainer}>
+            {carImage ? (
+              <Image
+                source={{ uri: carImage }}
+                style={styles.carImage}
+                resizeMode='contain'
+              />
+            ) : (
+              <View style={[styles.carImage, styles.placeholderImage]}>
+                <Ionicons name='car' size={60} color='#9ca3af' />
+              </View>
+            )}
+          </View>
+
+          {/* Battery Status */}
+          <View style={styles.batteryContainer}>
+            <View style={styles.batteryHeader}>
+              <Ionicons name='battery-charging' size={20} color='#10b981' />
+              <Text style={styles.batteryTitle}>
+                {activeVehicle ? activeVehicle.name : 'Xe của tôi'}
+              </Text>
+            </View>
+
+            <View style={styles.batteryDisplay}>
+              <View style={styles.batteryBar}>
+                <View
+                  style={[styles.batteryFill, { width: `${batteryLevel}%` }]}
+                />
+              </View>
+              <Text style={styles.batteryPercentage}>{batteryLevel}%</Text>
+            </View>
+
+            <View style={styles.carDetails}>
+              <Text style={styles.batterySubtitle}>
+                Phạm vi: ~{Math.round(batteryLevel * 4.5)}km
+              </Text>
+              {activeVehicle && (
+                <Text style={styles.licensePlate}>
+                  {activeVehicle.licensePlate}
+                </Text>
+              )}
+            </View>
+          </View>
+        </View>
+
+        {/* Current Session Status */}
+        {currentSession && (
+          <View style={styles.sessionStatusCard}>
+            <View style={styles.sessionHeader}>
+              <Ionicons name='flash' size={20} color='#10b981' />
+              <Text style={styles.sessionTitle}>Đang sạc</Text>
+              <View style={styles.sessionStatusBadge}>
+                <Text style={styles.sessionStatusText}>HOẠT ĐỘNG</Text>
+              </View>
+            </View>
+
+            <View style={styles.sessionDetails}>
+              <View style={styles.sessionDetailItem}>
+                <Text style={styles.sessionDetailLabel}>Trạm sạc:</Text>
+                <Text style={styles.sessionDetailValue}>
+                  #{currentSession?.stationId || 'N/A'}
+                </Text>
+              </View>
+              <View style={styles.sessionDetailItem}>
+                <Text style={styles.sessionDetailLabel}>Bắt đầu:</Text>
+                <Text style={styles.sessionDetailValue}>
+                  {currentSession?.startTime
+                    ? new Date(currentSession.startTime).toLocaleTimeString(
+                        'vi-VN'
+                      )
+                    : 'N/A'}
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
 
         {/* Stats Card */}
         <View style={styles.statsCard}>
@@ -110,19 +237,40 @@ export default function HomeScreen({ navigation }) {
             {quickActions.map((action) => (
               <TouchableOpacity
                 key={action.id}
-                style={styles.quickActionCard}
-                onPress={action.onPress}
+                style={[
+                  styles.quickActionCard,
+                  action.disabled && styles.disabledAction,
+                ]}
+                onPress={action.disabled ? null : action.onPress}
+                disabled={action.disabled}
               >
                 <View
                   style={[
                     styles.quickActionIcon,
                     { backgroundColor: action.color + '20' },
+                    action.disabled && styles.disabledIcon,
                   ]}
                 >
-                  <Ionicons name={action.icon} size={24} color={action.color} />
+                  <Ionicons
+                    name={action.icon}
+                    size={24}
+                    color={action.disabled ? '#9ca3af' : action.color}
+                  />
                 </View>
-                <Text style={styles.quickActionTitle}>{action.title}</Text>
-                <Text style={styles.quickActionSubtitle}>
+                <Text
+                  style={[
+                    styles.quickActionTitle,
+                    action.disabled && styles.disabledText,
+                  ]}
+                >
+                  {action.title}
+                </Text>
+                <Text
+                  style={[
+                    styles.quickActionSubtitle,
+                    action.disabled && styles.disabledText,
+                  ]}
+                >
                   {action.subtitle}
                 </Text>
               </TouchableOpacity>
@@ -149,6 +297,8 @@ export default function HomeScreen({ navigation }) {
     </SafeAreaView>
   )
 }
+
+const { width } = Dimensions.get('window')
 
 const styles = StyleSheet.create({
   container: {
@@ -195,6 +345,132 @@ const styles = StyleSheet.create({
   logoutButton: {
     padding: 8,
   },
+
+  // Car Display Styles
+  carSection: {
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  carImageContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  carImage: {
+    width: width - 80,
+    height: 150,
+  },
+  placeholderImage: {
+    backgroundColor: '#f1f5f9',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12,
+  },
+  batteryContainer: {
+    backgroundColor: '#f8fafc',
+    borderRadius: 12,
+    padding: 16,
+  },
+  batteryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  batteryTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1e293b',
+    marginLeft: 8,
+  },
+  batteryDisplay: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  batteryBar: {
+    flex: 1,
+    height: 8,
+    backgroundColor: '#e2e8f0',
+    borderRadius: 4,
+    marginRight: 12,
+    overflow: 'hidden',
+  },
+  batteryFill: {
+    height: '100%',
+    backgroundColor: '#10b981',
+    borderRadius: 4,
+  },
+  batteryPercentage: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#10b981',
+    minWidth: 45,
+  },
+  batterySubtitle: {
+    fontSize: 12,
+    color: '#64748b',
+  },
+
+  // Session Status Styles
+  sessionStatusCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 20,
+    borderLeftWidth: 4,
+    borderLeftColor: '#10b981',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  sessionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  sessionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1e293b',
+    marginLeft: 8,
+    flex: 1,
+  },
+  sessionStatusBadge: {
+    backgroundColor: '#dcfce7',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  sessionStatusText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#166534',
+  },
+  sessionDetails: {
+    gap: 8,
+  },
+  sessionDetailItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  sessionDetailLabel: {
+    fontSize: 14,
+    color: '#64748b',
+  },
+  sessionDetailValue: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#1e293b',
+  },
+
   statsCard: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
@@ -258,6 +534,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
+  disabledAction: {
+    backgroundColor: '#f1f5f9',
+    opacity: 0.6,
+  },
   quickActionIcon: {
     width: 48,
     height: 48,
@@ -265,6 +545,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
+  },
+  disabledIcon: {
+    backgroundColor: '#e2e8f0',
   },
   quickActionTitle: {
     fontSize: 14,
@@ -277,6 +560,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#64748b',
     textAlign: 'center',
+  },
+  disabledText: {
+    color: '#9ca3af',
   },
   emptyState: {
     backgroundColor: '#ffffff',

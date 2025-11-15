@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { authAPI, handleApiError } from '../services/api.js'
+import { DeviceEventEmitter } from 'react-native'
 
 const AuthContext = createContext()
 
@@ -30,6 +31,16 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     console.log('🔍 Starting auth check...')
     checkAuthState()
+  }, [])
+
+  // Listen for token expiration events
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener('AUTH_EXPIRED', () => {
+      console.log('🔓 Received auth expired event, logging out...')
+      logout()
+    })
+
+    return () => subscription?.remove()
   }, [])
 
   const checkAuthState = async () => {
@@ -136,7 +147,7 @@ export const AuthProvider = ({ children }) => {
         email: userData.email,
         password: userData.password,
         fullName: userData.fullName,
-        phone: userData.phoneNumber,
+        phone: userData.phone,
         stationId: userData.stationId || null,
       })
 

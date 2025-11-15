@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 // Import screens
 import SplashScreen from '../screens/SplashScreen.jsx'
 import LoginScreen from '../screens/LoginScreen.jsx'
+import RegisterScreen from '../screens/RegisterScreen.jsx'
 import HomeScreen from '../screens/HomeScreen.jsx'
 import MapScreen from '../screens/MapScreen.jsx'
 import HistoryScreen from '../screens/HistoryScreen.jsx'
@@ -34,7 +35,7 @@ function TabNavigator() {
             iconName = focused ? 'person' : 'person-outline'
           }
 
-          return <Ionicons name={iconName} size={size} color={color} />
+          return <Ionicons name={iconName} size={26} color={color} />
         },
         tabBarActiveTintColor: '#3b82f6',
         tabBarInactiveTintColor: '#64748b',
@@ -42,8 +43,22 @@ function TabNavigator() {
           backgroundColor: '#ffffff',
           borderTopWidth: 1,
           borderTopColor: '#e2e8f0',
-          paddingBottom: 5,
-          height: 60,
+          paddingBottom: 8,
+          paddingTop: 8,
+          height: 75,
+          shadowColor: '#000',
+          shadowOffset: {
+            width: 0,
+            height: -2,
+          },
+          shadowOpacity: 0.1,
+          shadowRadius: 8,
+          elevation: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          marginTop: 4,
+          marginBottom: 2,
         },
         headerShown: false,
       })}
@@ -80,6 +95,7 @@ function AuthNavigator() {
       }}
     >
       <Stack.Screen name='Login' component={LoginScreen} />
+      <Stack.Screen name='Register' component={RegisterScreen} />
     </Stack.Navigator>
   )
 }
